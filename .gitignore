@@ -1,0 +1,19 @@
+# --- OS junk ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Editor / IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- Defensive: in case tooling sneaks in later ---
+node_modules/
+dist/
+*.log
+
+# --- Local scratch (drafts you don't want published) ---
+scratch/
+*.local.*
