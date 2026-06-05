@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="author" content="Parth Bhatt">
+<meta name="color-scheme" content="dark">
 <title>Mermaid Theme Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Fragment+Mono:ital@0;1&display=swap" rel="stylesheet">
@@ -27,6 +28,7 @@
     --code-text: #cdd5de;
     --hover: rgba(255,255,255,0.04);
     --scroll: rgba(255,255,255,0.12);
+    color-scheme: dark;
   }
   body.light {
     --bg: #f3f4f1;
@@ -41,6 +43,7 @@
     --code-text: #24292f;
     --hover: rgba(0,0,0,0.04);
     --scroll: rgba(0,0,0,0.20);
+    color-scheme: light;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
@@ -227,6 +230,7 @@
     transition: background .2s;
   }
   .viewport .stage svg { display: block; margin: 0 auto; }
+  .viewport .stage.fd { filter: invert(0.92) hue-rotate(180deg); }
   .render-error {
     font-family: var(--mono); font-size: 12px; color: var(--danger);
     white-space: pre-wrap; line-height: 1.6;
@@ -302,6 +306,7 @@
       <button data-theme="ghDark" class="active">GitHub Dark</button>
       <button data-theme="neutral">Neutral</button>
       <button data-theme="contrast">High Contrast</button>
+      <button data-theme="chromeDark">Chrome Auto-Dark</button>
     </div>
   </div>
 
@@ -317,6 +322,7 @@
   <div class="toggles">
     <label class="toggle"><input type="checkbox" id="chk-split"> Split light / dark</label>
     <label class="toggle"><input type="checkbox" id="chk-fit" checked> Fit width</label>
+    <label class="toggle"><input type="checkbox" id="chk-fd" title="Approximate what Chrome's Auto Dark Mode (force-dark) does to the rendered page"> Simulate force-dark</label>
   </div>
 
   <div class="actions">
@@ -416,14 +422,14 @@
         primaryColor: "#1f2937",
         primaryTextColor: "#f0f6fc",
         primaryBorderColor: "#8b949e",
-        actorBkg: "#1f2937",
+        actorBkg: "#a87e00",
         actorBorder: "#8b949e",
         actorTextColor: "#f0f6fc",
         actorLineColor: "#6e7681",
-        noteBkgColor: "#243041",
+        noteBkgColor: "#a87e00",
         noteTextColor: "#f0f6fc",
         noteBorderColor: "#8b949e",
-        signalColor: "#c9d1d9",
+        signalColor: "#a87e00",
         signalTextColor: "#f0f6fc",
         labelBoxBkgColor: "#1f2937",
         labelBoxBorderColor: "#8b949e",
@@ -469,6 +475,35 @@
         sequenceNumberColor: "#000000",
         textColor: "#ffffff",
         lineColor: "#ffffff"
+      }
+    },
+    chromeDark: {
+      label: "chrome auto-dark safe",
+      pageBg: "#ffffff",
+      dark: false,
+      theme: "base",
+      vars: {
+        background: "#ffffff",
+        mainBkg: "#ececec",
+        primaryColor: "#ececec",
+        primaryTextColor: "#111111",
+        primaryBorderColor: "#5a5a5a",
+        actorBkg: "#a87e00",
+        actorBorder: "#5a5a5a",
+        actorTextColor: "#111111",
+        actorLineColor: "#5a5a5a",
+        noteBkgColor: "#a87e00",
+        noteTextColor: "#1a1a1a",
+        noteBorderColor: "#b08900",
+        signalColor: "#a87e00",
+        signalTextColor: "#111111",
+        labelBoxBkgColor: "#ececec",
+        labelBoxBorderColor: "#5a5a5a",
+        labelTextColor: "#111111",
+        loopTextColor: "#111111",
+        sequenceNumberColor: "#ffffff",
+        textColor: "#111111",
+        lineColor: "#2f2f2f"
       }
     }
   };
@@ -546,6 +581,7 @@
     rect: "adaptive",
     split: false,
     fit: true,
+    fd: false,
     overrides: {}
   };
 
@@ -646,6 +682,7 @@
   function decorateViewport(which, presetKey) {
     const preset = PRESETS[presetKey];
     $("stage-" + which).style.background = preset.pageBg;
+    $("stage-" + which).classList.toggle("fd", state.fd);
     $("dot-" + which).style.background = preset.pageBg;
     $("label-" + which).textContent = preset.label + " \u00b7 " + preset.pageBg;
   }
@@ -656,11 +693,13 @@
     try {
       if (state.split) {
         $("vp-alt").style.display = "";
-        decorateViewport("main", "ghLight");
-        decorateViewport("alt", "ghDark");
+        const mainKey = state.preset;
+        const altKey = PRESETS[mainKey].dark ? "ghLight" : "ghDark";
+        decorateViewport("main", mainKey);
+        decorateViewport("alt", altKey);
         // sequential: mermaid.initialize is global
-        await renderInto($("stage-main"), "ghLight", state.overrides);
-        await renderInto($("stage-alt"), "ghDark", state.overrides);
+        await renderInto($("stage-main"), mainKey, state.overrides);
+        await renderInto($("stage-alt"), altKey, {});
       } else {
         $("vp-alt").style.display = "none";
         decorateViewport("main", state.preset);
@@ -710,7 +749,7 @@
     const clone = svg.cloneNode(true);
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     // bake the page background in, so the export is self-contained
-    const presetKey = state.split ? "ghLight" : state.preset;
+    const presetKey = state.preset;
     clone.style.background = PRESETS[presetKey].pageBg;
     const blob = new Blob([clone.outerHTML], { type: "image/svg+xml" });
     const a = document.createElement("a");
@@ -766,6 +805,9 @@
   function setChrome(light) {
     document.body.classList.toggle("light", light);
     chromeBtn.textContent = light ? "Dark UI" : "Light UI";
+    // "only light" / "dark" both signal Chrome's Auto Dark Mode to leave the page alone
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.setAttribute("content", light ? "only light" : "dark");
   }
   chromeBtn.addEventListener("click", () => {
     setChrome(!document.body.classList.contains("light"));
@@ -804,6 +846,12 @@
     state.fit = e.target.checked;
     zoom = 1;
     scheduleRender(0);
+  });
+
+  $("chk-fd").addEventListener("change", (e) => {
+    state.fd = e.target.checked;
+    $("stage-main").classList.toggle("fd", state.fd);
+    $("stage-alt").classList.toggle("fd", state.fd);
   });
 
   srcEl.addEventListener("input", () => scheduleRender(450));
