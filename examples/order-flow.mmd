@@ -1,0 +1,53 @@
+%% Example: generic online order & delivery flow (sequence diagram)
+%% Section colors are intentionally hardcoded light pastels to demonstrate
+%% the dark-mode problem. Paste this into Mermaid Theme Lab and switch
+%% "Section rect colors" to Adaptive tints or Neutral zebra to see the fix.
+
+sequenceDiagram
+  title: Demo - Online Order and Delivery Flow
+  autonumber
+  actor Customer
+  participant App as Mobile App
+  participant API as API Gateway
+  participant Orders as Order Service
+  participant Pay as Payment Service
+  participant Courier as Courier Service
+
+  Note over Customer, API: Demo diagram. Section colors below are intentionally<br/>hardcoded light pastels (the classic dark-mode bug).<br/>Switch "Section rect colors" to Adaptive tints or<br/>Neutral zebra to see the fix.
+
+  rect rgb(220, 240, 230)
+  Note over Customer, API: Browse and add to cart
+  Customer->>App: Open app, browse menu
+  App->>API: GET /catalog
+  API-->>App: Catalog items
+  Customer->>App: Add 2 items to cart
+  App->>App: Update local cart state
+  end
+
+  rect rgb(240, 230, 245)
+  Note over App, Orders: Place order
+  Customer->>App: Tap "Checkout"
+  App->>API: POST /orders
+  API->>Orders: Create order (status: PENDING)
+  Orders-->>API: orderId
+  API-->>App: orderId + payment options
+  end
+
+  rect rgb(245, 240, 230)
+  Note over App, Pay: Payment authorization
+  Customer->>App: Select card, confirm
+  App->>API: POST /payments/authorize
+  API->>Pay: Authorize amount
+  Pay-->>API: AUTHORIZED + transactionId
+  API->>Orders: Mark order CONFIRMED
+  Orders-->>API: OK
+  API-->>App: Order confirmed
+  end
+
+  rect rgb(230, 240, 250)
+  Note over Orders, Courier: Fulfilment
+  Orders->>Courier: Dispatch request
+  Courier-->>Orders: Courier assigned (ETA 30 min)
+  Orders-->>App: Push notification - order on its way
+  App-->>Customer: Notification shown
+  end

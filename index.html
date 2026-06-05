@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Parth Bhatt">
+<title>Mermaid Theme Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Fragment+Mono:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg: #131519;
+    --bg-raised: #1a1d23;
+    --bg-inset: #0e1013;
+    --hairline: rgba(255,255,255,0.08);
+    --hairline-strong: rgba(255,255,255,0.16);
+    --text: #e8eaed;
+    --text-dim: #9aa1ab;
+    --text-faint: #6b7280;
+    --accent: #c6f24e;
+    --accent-ink: #1a2003;
+    --danger: #ff7b72;
+    --radius: 10px;
+    --mono: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: "Archivo", system-ui, sans-serif;
+    --code-text: #cdd5de;
+    --hover: rgba(255,255,255,0.04);
+    --scroll: rgba(255,255,255,0.12);
+  }
+  body.light {
+    --bg: #f3f4f1;
+    --bg-raised: #ffffff;
+    --bg-inset: #fbfbf9;
+    --hairline: rgba(0,0,0,0.09);
+    --hairline-strong: rgba(0,0,0,0.20);
+    --text: #1b1e22;
+    --text-dim: #555c66;
+    --text-faint: #8b919b;
+    --danger: #cf222e;
+    --code-text: #24292f;
+    --hover: rgba(0,0,0,0.04);
+    --scroll: rgba(0,0,0,0.20);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--sans);
+    background:
+      radial-gradient(1200px 500px at 80% -10%, rgba(198,242,78,0.05), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ---------- header ---------- */
+  header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--hairline);
+    flex: 0 0 auto;
+  }
+  .logo {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--accent); color: var(--accent-ink);
+    display: grid; place-items: center;
+    font-family: var(--mono); font-size: 15px; font-weight: 700;
+    letter-spacing: -1px;
+  }
+  h1 { font-size: 15px; font-weight: 600; letter-spacing: 0.01em; }
+  h1 span { color: var(--text-faint); font-weight: 400; }
+  .header-note {
+    margin-left: auto;
+    font-family: var(--mono); font-size: 11px; color: var(--text-faint);
+  }
+  @media (max-width: 720px) { .header-note { display:none; } }
+
+  /* ---------- toolbar ---------- */
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 18px;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--hairline);
+    flex: 0 0 auto;
+  }
+  .group { display: flex; flex-direction: column; gap: 5px; }
+  .group-label {
+    font-family: var(--mono); font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.12em; color: var(--text-faint);
+  }
+  .seg { display: flex; border: 1px solid var(--hairline-strong); border-radius: 8px; overflow: hidden; }
+  .seg button {
+    appearance: none; border: none; cursor: pointer;
+    background: transparent; color: var(--text-dim);
+    font-family: var(--sans); font-size: 12.5px; font-weight: 500;
+    padding: 7px 12px;
+    border-right: 1px solid var(--hairline);
+    transition: background .12s, color .12s;
+    white-space: nowrap;
+  }
+  .seg button:last-child { border-right: none; }
+  .seg button:hover { color: var(--text); background: var(--hover); }
+  .seg button.active { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+  .toggles { display: flex; gap: 14px; align-items: center; padding-top: 17px; }
+  .toggle { display: flex; align-items: center; gap: 7px; cursor: pointer; font-size: 12.5px; color: var(--text-dim); user-select: none; }
+  .toggle input { accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; }
+  .toggle:hover { color: var(--text); }
+
+  .actions { margin-left: auto; display: flex; gap: 8px; padding-top: 17px; }
+  .btn {
+    appearance: none; cursor: pointer;
+    border: 1px solid var(--hairline-strong); border-radius: 8px;
+    background: var(--bg-raised); color: var(--text);
+    font-family: var(--sans); font-size: 12.5px; font-weight: 500;
+    padding: 7px 13px;
+    transition: border-color .12s, background .12s;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  @media (max-width: 920px) { .actions { margin-left: 0; } }
+
+  /* ---------- main layout ---------- */
+  main {
+    flex: 1 1 auto; min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(280px, 30%) 1fr;
+  }
+  @media (max-width: 860px) {
+    body { overflow: auto; }
+    main { display: flex; flex-direction: column; }
+    .editor-pane { height: 280px; }
+    .preview-wrap { min-height: 70vh; }
+  }
+
+  /* ---------- editor ---------- */
+  .editor-pane {
+    display: flex; flex-direction: column; min-height: 0;
+    border-right: 1px solid var(--hairline);
+  }
+  .pane-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--hairline);
+    font-family: var(--mono); font-size: 10.5px; text-transform: uppercase;
+    letter-spacing: 0.12em; color: var(--text-faint);
+    flex: 0 0 auto;
+  }
+  .pane-head .hint { text-transform: none; letter-spacing: 0; color: var(--text-faint); font-size: 10.5px; }
+  textarea {
+    flex: 1 1 auto; min-height: 0; width: 100%;
+    resize: none; border: none; outline: none;
+    background: var(--bg-inset); color: var(--code-text);
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.55;
+    padding: 14px; tab-size: 2;
+  }
+  textarea::selection { background: rgba(198,242,78,0.25); }
+
+  /* ---------- variables panel ---------- */
+  details.vars {
+    border-top: 1px solid var(--hairline);
+    background: var(--bg-raised);
+    flex: 0 0 auto;
+    max-height: 45%;
+    overflow: auto;
+  }
+  details.vars summary {
+    cursor: pointer; list-style: none;
+    padding: 10px 14px;
+    font-family: var(--mono); font-size: 10.5px; text-transform: uppercase;
+    letter-spacing: 0.12em; color: var(--text-dim);
+    display: flex; align-items: center; gap: 8px;
+    user-select: none;
+  }
+  details.vars summary::before { content: "+"; color: var(--accent); font-size: 13px; width: 10px; }
+  details.vars[open] summary::before { content: "–"; }
+  details.vars summary:hover { color: var(--text); }
+  .vars-grid { padding: 4px 14px 14px; display: grid; gap: 8px; }
+  .var-row { display: flex; align-items: center; gap: 10px; }
+  .var-row label { flex: 1; font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
+  .var-row input[type="color"] {
+    width: 34px; height: 24px; border: 1px solid var(--hairline-strong);
+    border-radius: 5px; background: transparent; cursor: pointer; padding: 1px;
+  }
+  .var-row .clear {
+    appearance: none; border: none; background: none; cursor: pointer;
+    color: var(--text-faint); font-family: var(--mono); font-size: 11px;
+    visibility: hidden;
+  }
+  .var-row.dirty .clear { visibility: visible; }
+  .var-row.dirty label { color: var(--accent); }
+  .var-row .clear:hover { color: var(--danger); }
+  .vars-note { padding: 0 14px 12px; font-size: 11px; color: var(--text-faint); line-height: 1.5; }
+
+  /* ---------- preview ---------- */
+  .preview-wrap {
+    min-width: 0; min-height: 0;
+    display: flex; flex-direction: column;
+  }
+  .preview-area {
+    flex: 1 1 auto; min-height: 0;
+    display: flex; gap: 0;
+  }
+  .viewport {
+    flex: 1 1 50%; min-width: 0; min-height: 0;
+    display: flex; flex-direction: column;
+    border-right: 1px solid var(--hairline);
+  }
+  .viewport:last-child { border-right: none; }
+  .viewport .chrome {
+    flex: 0 0 auto;
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 14px;
+    border-bottom: 1px solid var(--hairline);
+    font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: 0.08em; color: var(--text-faint);
+  }
+  .viewport .chrome .dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--hairline-strong); }
+  .viewport .stage {
+    flex: 1 1 auto; min-height: 0;
+    overflow: auto;
+    padding: 26px;
+    transition: background .2s;
+  }
+  .viewport .stage svg { display: block; margin: 0 auto; }
+  .render-error {
+    font-family: var(--mono); font-size: 12px; color: var(--danger);
+    white-space: pre-wrap; line-height: 1.6;
+    background: rgba(255,123,114,0.08);
+    border: 1px solid rgba(255,123,114,0.3);
+    border-radius: var(--radius); padding: 14px;
+  }
+  @media (max-width: 860px) {
+    .preview-area { flex-direction: column; }
+    .viewport { border-right: none; border-bottom: 1px solid var(--hairline); }
+  }
+
+  /* ---------- pan & zoom pad ---------- */
+  .preview-wrap { position: relative; }
+  .nav-pad {
+    position: absolute; right: 16px; bottom: 16px; z-index: 10;
+    display: grid;
+    grid-template-areas: ". up zi" "lf rs rt" ". dn zo";
+    gap: 5px;
+  }
+  .nav-pad button {
+    width: 30px; height: 30px;
+    border: 1px solid var(--hairline-strong); border-radius: 8px;
+    background: var(--bg-raised); color: var(--text-dim);
+    font-family: var(--mono); font-size: 13px; line-height: 1;
+    cursor: pointer; display: grid; place-items: center;
+    transition: color .12s, border-color .12s;
+  }
+  .nav-pad button:hover { color: var(--text); border-color: var(--accent); }
+  .nav-pad button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .nav-pad [data-nav="up"] { grid-area: up; }
+  .nav-pad [data-nav="zin"] { grid-area: zi; }
+  .nav-pad [data-nav="left"] { grid-area: lf; }
+  .nav-pad [data-nav="reset"] { grid-area: rs; }
+  .nav-pad [data-nav="right"] { grid-area: rt; }
+  .nav-pad [data-nav="zout"] { grid-area: zo; }
+  .nav-pad [data-nav="down"] { grid-area: dn; }
+
+  #btn-chrome { margin-left: 8px; }
+  @media (max-width: 720px) { #btn-chrome { margin-left: auto; } }
+
+  /* ---------- toast ---------- */
+  #toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(8px);
+    background: var(--accent); color: var(--accent-ink);
+    font-size: 12.5px; font-weight: 600;
+    padding: 9px 16px; border-radius: 8px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .18s, transform .18s;
+    z-index: 50;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">tl</div>
+  <h1>Mermaid Theme Lab <span>/ reader-side theming prototype</span></h1>
+  <div class="header-note">developed by Parth Bhatt</div>
+  <button class="btn" id="btn-chrome" title="Switch the tool's own interface between dark and light">Light UI</button>
+</header>
+
+<div class="toolbar">
+  <div class="group">
+    <div class="group-label">Theme preset</div>
+    <div class="seg" id="seg-theme" role="group" aria-label="Theme preset">
+      <button data-theme="ghLight">GitHub Light</button>
+      <button data-theme="ghDark" class="active">GitHub Dark</button>
+      <button data-theme="neutral">Neutral</button>
+      <button data-theme="contrast">High Contrast</button>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Section rect colors</div>
+    <div class="seg" id="seg-rect" role="group" aria-label="Rect color strategy">
+      <button data-rect="original">As written</button>
+      <button data-rect="adaptive" class="active">Adaptive tints</button>
+      <button data-rect="zebra">Neutral zebra</button>
+    </div>
+  </div>
+
+  <div class="toggles">
+    <label class="toggle"><input type="checkbox" id="chk-split"> Split light / dark</label>
+    <label class="toggle"><input type="checkbox" id="chk-fit" checked> Fit width</label>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="btn-svg">Download SVG</button>
+    <button class="btn primary" id="btn-copy">Copy GitHub-safe source</button>
+  </div>
+</div>
+
+<main>
+  <section class="editor-pane">
+    <div class="pane-head">
+      <span>Source</span>
+      <span class="hint">paste any mermaid — fences &amp; %%{init}%% handled</span>
+    </div>
+    <textarea id="src" spellcheck="false" aria-label="Mermaid source"></textarea>
+    <details class="vars">
+      <summary>Theme variables — override current preset</summary>
+      <div class="vars-grid" id="vars-grid"></div>
+      <div class="vars-note">Overrides apply on top of the selected preset and re-render live. These map to Mermaid <em>themeVariables</em> — exactly what your tool would write into the init config.</div>
+    </details>
+  </section>
+
+  <section class="preview-wrap">
+    <div class="nav-pad" role="group" aria-label="Pan and zoom">
+      <button data-nav="up" title="Pan up">&#8593;</button>
+      <button data-nav="zin" title="Zoom in">&#43;</button>
+      <button data-nav="left" title="Pan left">&#8592;</button>
+      <button data-nav="reset" title="Reset view">&#8634;</button>
+      <button data-nav="right" title="Pan right">&#8594;</button>
+      <button data-nav="zout" title="Zoom out">&#8722;</button>
+      <button data-nav="down" title="Pan down">&#8595;</button>
+    </div>
+    <div class="preview-area" id="preview-area">
+      <div class="viewport" id="vp-main">
+        <div class="chrome"><span class="dot" id="dot-main"></span><span id="label-main">github dark · #0d1117</span></div>
+        <div class="stage" id="stage-main"></div>
+      </div>
+      <div class="viewport" id="vp-alt" style="display:none">
+        <div class="chrome"><span class="dot" id="dot-alt"></span><span id="label-alt"></span></div>
+        <div class="stage" id="stage-alt"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" role="status"></div>
+
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================================================
+    1. THEME PRESETS
+    Each preset = the config your tool would inject at render
+    time, instead of whatever %%{init}%% the author hardcoded.
+    ============================================================ */
+  const PRESETS = {
+    ghLight: {
+      label: "github light",
+      pageBg: "#ffffff",
+      dark: false,
+      theme: "base",
+      vars: {
+        background: "#ffffff",
+        mainBkg: "#f6f8fa",
+        primaryColor: "#f6f8fa",
+        primaryTextColor: "#1f2328",
+        primaryBorderColor: "#8c959f",
+        actorBkg: "#f6f8fa",
+        actorBorder: "#8c959f",
+        actorTextColor: "#1f2328",
+        actorLineColor: "#8c959f",
+        noteBkgColor: "#fff8c5",
+        noteTextColor: "#1f2328",
+        noteBorderColor: "#d4a72c",
+        signalColor: "#424a53",
+        signalTextColor: "#1f2328",
+        labelBoxBkgColor: "#f6f8fa",
+        labelBoxBorderColor: "#8c959f",
+        labelTextColor: "#1f2328",
+        loopTextColor: "#1f2328",
+        sequenceNumberColor: "#ffffff",
+        textColor: "#1f2328",
+        lineColor: "#424a53"
+      }
+    },
+    ghDark: {
+      label: "github dark",
+      pageBg: "#0d1117",
+      dark: true,
+      theme: "base",
+      vars: {
+        darkMode: true,
+        background: "#0d1117",
+        mainBkg: "#161b22",
+        primaryColor: "#1f2937",
+        primaryTextColor: "#f0f6fc",
+        primaryBorderColor: "#8b949e",
+        actorBkg: "#1f2937",
+        actorBorder: "#8b949e",
+        actorTextColor: "#f0f6fc",
+        actorLineColor: "#6e7681",
+        noteBkgColor: "#243041",
+        noteTextColor: "#f0f6fc",
+        noteBorderColor: "#8b949e",
+        signalColor: "#c9d1d9",
+        signalTextColor: "#f0f6fc",
+        labelBoxBkgColor: "#1f2937",
+        labelBoxBorderColor: "#8b949e",
+        labelTextColor: "#f0f6fc",
+        loopTextColor: "#f0f6fc",
+        sequenceNumberColor: "#0d1117",
+        textColor: "#f0f6fc",
+        lineColor: "#c9d1d9"
+      }
+    },
+    neutral: {
+      label: "neutral print",
+      pageBg: "#fafaf8",
+      dark: false,
+      theme: "neutral",
+      vars: {}
+    },
+    contrast: {
+      label: "high contrast",
+      pageBg: "#000000",
+      dark: true,
+      theme: "base",
+      vars: {
+        darkMode: true,
+        background: "#000000",
+        mainBkg: "#0a0a0a",
+        primaryColor: "#0a0a0a",
+        primaryTextColor: "#ffffff",
+        primaryBorderColor: "#ffffff",
+        actorBkg: "#0a0a0a",
+        actorBorder: "#ffffff",
+        actorTextColor: "#ffffff",
+        actorLineColor: "#bbbbbb",
+        noteBkgColor: "#101010",
+        noteTextColor: "#ffd60a",
+        noteBorderColor: "#ffd60a",
+        signalColor: "#ffffff",
+        signalTextColor: "#ffffff",
+        labelBoxBkgColor: "#0a0a0a",
+        labelBoxBorderColor: "#ffffff",
+        labelTextColor: "#ffffff",
+        loopTextColor: "#ffffff",
+        sequenceNumberColor: "#000000",
+        textColor: "#ffffff",
+        lineColor: "#ffffff"
+      }
+    }
+  };
+
+  /* ============================================================
+    2. RECT COLOR REMAPPING
+    rect colors live in the SOURCE, not in themeVariables —
+    so a theme button alone can never fix them. This layer
+    rewrites them per theme.
+    ============================================================ */
+  const RECT_RE = /rect\s+rgba?\([^)]*\)/g;
+
+  // Distinct hues that survive each background. Dark needs
+  // higher alpha: hue perception collapses at low luminance.
+  const TINTS = {
+    light: [
+      "rgba(46, 160, 67, 0.15)",   // green
+      "rgba(130, 80, 223, 0.15)",  // purple
+      "rgba(212, 118, 22, 0.15)",  // orange
+      "rgba(9, 105, 218, 0.15)",   // blue
+      "rgba(207, 34, 46, 0.13)"    // red
+    ],
+    dark: [
+      "rgba(63, 185, 80, 0.30)",   // green
+      "rgba(188, 140, 255, 0.30)", // purple
+      "rgba(219, 109, 40, 0.30)",  // orange
+      "rgba(88, 166, 255, 0.30)",  // blue
+      "rgba(255, 123, 114, 0.28)"  // red
+    ]
+  };
+  const ZEBRA = {
+    light: ["rgba(110, 118, 129, 0.10)", "rgba(0, 0, 0, 0)"],
+    dark:  ["rgba(110, 118, 129, 0.18)", "rgba(0, 0, 0, 0)"]
+  };
+
+  function remapRects(src, mode, isDark) {
+    if (mode === "original") return src;
+    const flavor = isDark ? "dark" : "light";
+
+    if (mode === "zebra") {
+      let i = 0;
+      return src.replace(RECT_RE, function () {
+        return "rect " + ZEBRA[flavor][(i++) % 2];
+      });
+    }
+
+    // adaptive: same original color -> same new color (semantics kept)
+    const map = new Map();
+    return src.replace(RECT_RE, function (m) {
+      const key = m.replace(/\s+/g, "");
+      if (!map.has(key)) {
+        map.set(key, TINTS[flavor][map.size % TINTS[flavor].length]);
+      }
+      return "rect " + map.get(key);
+    });
+  }
+
+  /* ============================================================
+    3. SOURCE NORMALIZATION
+    Strip fences, %%{init}%% directives and YAML front-matter,
+    so runtime config has full authority.
+    ============================================================ */
+  function normalize(src) {
+    let s = src.replace(/^\s*```\s*mermaid\s*\n/i, "").replace(/\n```\s*$/m, "");
+    s = s.replace(/%%\{\s*init[\s\S]*?\}\s*%%/gi, "");
+    s = s.replace(/^\s*---\s*\n(?:[\s\S]*?)\n---\s*\n/, "");
+    return s.trim();
+  }
+
+  /* ============================================================
+    4. STATE + DOM
+    ============================================================ */
+  const state = {
+    preset: "ghDark",
+    rect: "adaptive",
+    split: false,
+    fit: true,
+    overrides: {}
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const srcEl = $("src");
+
+  const EDITABLE_VARS = [
+    ["actorBkg", "actor background"],
+    ["actorTextColor", "actor text"],
+    ["actorBorder", "actor border"],
+    ["noteBkgColor", "note background"],
+    ["noteTextColor", "note text"],
+    ["signalColor", "arrow / line"],
+    ["signalTextColor", "message text"],
+    ["background", "diagram background"]
+  ];
+
+  function toHex(c) {
+    if (/^#[0-9a-f]{6}$/i.test(c)) return c;
+    if (/^#[0-9a-f]{3}$/i.test(c)) {
+      return "#" + c.slice(1).split("").map((x) => x + x).join("");
+    }
+    return "#888888";
+  }
+
+  function buildVarPanel() {
+    const grid = $("vars-grid");
+    grid.innerHTML = "";
+    const base = PRESETS[state.preset].vars;
+    EDITABLE_VARS.forEach(([key, label]) => {
+      const row = document.createElement("div");
+      row.className = "var-row" + (state.overrides[key] ? " dirty" : "");
+      const lab = document.createElement("label");
+      lab.textContent = label;
+      lab.setAttribute("for", "var-" + key);
+      const input = document.createElement("input");
+      input.type = "color";
+      input.id = "var-" + key;
+      input.value = toHex(state.overrides[key] || base[key] || (PRESETS[state.preset].dark ? "#1f2937" : "#eeeeee"));
+      input.addEventListener("input", () => {
+        state.overrides[key] = input.value;
+        row.classList.add("dirty");
+        scheduleRender();
+      });
+      const clear = document.createElement("button");
+      clear.className = "clear";
+      clear.textContent = "reset";
+      clear.addEventListener("click", () => {
+        delete state.overrides[key];
+        buildVarPanel();
+        scheduleRender();
+      });
+      row.append(lab, input, clear);
+      grid.appendChild(row);
+    });
+  }
+
+  /* ============================================================
+    5. RENDERING
+    initialize() -> render() per viewport; directives stripped,
+    so the runtime config is the single source of truth.
+    ============================================================ */
+  let uid = 0;
+  let rendering = false;
+  let queued = false;
+
+  async function renderInto(stageEl, presetKey, overrides) {
+    const preset = PRESETS[presetKey];
+    const processed = remapRects(normalize(srcEl.value), state.rect, preset.dark);
+
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: "loose",
+      theme: preset.theme,
+      themeVariables: Object.assign({}, preset.vars, overrides || {}),
+      sequence: { useMaxWidth: state.fit }
+    });
+
+    const id = "mmd-" + (++uid);
+    try {
+      const out = await mermaid.render(id, processed);
+      stageEl.innerHTML = out.svg;
+      if (!state.fit) {
+        const svg = stageEl.querySelector("svg");
+        if (svg) svg.style.maxWidth = "none";
+      }
+    } catch (err) {
+      stageEl.innerHTML = "";
+      const box = document.createElement("div");
+      box.className = "render-error";
+      box.textContent = "Mermaid parse error:\n" + (err && err.message ? err.message : String(err));
+      stageEl.appendChild(box);
+      const orphan = document.getElementById(id) || document.getElementById("d" + id);
+      if (orphan) orphan.remove();
+    }
+  }
+
+  function decorateViewport(which, presetKey) {
+    const preset = PRESETS[presetKey];
+    $("stage-" + which).style.background = preset.pageBg;
+    $("dot-" + which).style.background = preset.pageBg;
+    $("label-" + which).textContent = preset.label + " \u00b7 " + preset.pageBg;
+  }
+
+  async function renderAll() {
+    if (rendering) { queued = true; return; }
+    rendering = true;
+    try {
+      if (state.split) {
+        $("vp-alt").style.display = "";
+        decorateViewport("main", "ghLight");
+        decorateViewport("alt", "ghDark");
+        // sequential: mermaid.initialize is global
+        await renderInto($("stage-main"), "ghLight", state.overrides);
+        await renderInto($("stage-alt"), "ghDark", state.overrides);
+      } else {
+        $("vp-alt").style.display = "none";
+        decorateViewport("main", state.preset);
+        await renderInto($("stage-main"), state.preset, state.overrides);
+      }
+      applyZoom();
+    } finally {
+      rendering = false;
+      if (queued) { queued = false; renderAll(); }
+    }
+  }
+
+  let timer = null;
+  function scheduleRender(delay) {
+    clearTimeout(timer);
+    timer = setTimeout(renderAll, delay == null ? 120 : delay);
+  }
+
+  /* ============================================================
+    6. EXPORTS
+    ============================================================ */
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  $("btn-copy").addEventListener("click", () => {
+    // GitHub-safe = no init directive (GitHub auto-adapts the base
+    // theme) + rect colors rewritten to survive both modes.
+    // Zebra is the bulletproof choice; otherwise honor the user's
+    // current strategy with the light-flavor tints (alpha tints
+    // composite acceptably on GitHub dark too).
+    const mode = state.rect === "original" ? "zebra" : state.rect;
+    const safe = remapRects(normalize(srcEl.value), mode, false);
+    const block = "```mermaid\n" + safe + "\n```";
+    navigator.clipboard.writeText(block).then(
+      () => toast("Copied: init stripped, rects remapped (" + mode + ")"),
+      () => toast("Clipboard blocked — select & copy from the editor")
+    );
+  });
+
+  $("btn-svg").addEventListener("click", () => {
+    const svg = $("stage-main").querySelector("svg");
+    if (!svg) { toast("Nothing rendered yet"); return; }
+    const clone = svg.cloneNode(true);
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    // bake the page background in, so the export is self-contained
+    const presetKey = state.split ? "ghLight" : state.preset;
+    clone.style.background = PRESETS[presetKey].pageBg;
+    const blob = new Blob([clone.outerHTML], { type: "image/svg+xml" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "diagram-" + presetKey + ".svg";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  /* ============================================================
+    6b. PAN / ZOOM + TOOL CHROME THEME
+    ============================================================ */
+  let zoom = 1;
+  const PAN_STEP = 140;
+
+  function activeStages() {
+    return state.split ? [$("stage-main"), $("stage-alt")] : [$("stage-main")];
+  }
+
+  function applyZoom() {
+    activeStages().forEach((stage) => {
+      const svg = stage.querySelector("svg");
+      if (!svg) return;
+      if (zoom === 1) {
+        svg.style.width = "";
+        svg.style.maxWidth = state.fit ? "" : "none";
+      } else {
+        const vb = svg.viewBox && svg.viewBox.baseVal;
+        const natural = vb && vb.width ? vb.width : svg.getBoundingClientRect().width;
+        svg.style.maxWidth = "none";
+        svg.style.width = Math.round(natural * zoom) + "px";
+      }
+    });
+  }
+
+  document.querySelectorAll(".nav-pad button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const k = btn.dataset.nav;
+      if (k === "zin") { zoom = Math.min(4, zoom * 1.25); applyZoom(); return; }
+      if (k === "zout") { zoom = Math.max(0.25, zoom / 1.25); applyZoom(); return; }
+      if (k === "reset") {
+        zoom = 1;
+        applyZoom();
+        activeStages().forEach((s) => s.scrollTo({ top: 0, left: 0, behavior: "smooth" }));
+        return;
+      }
+      const d = { up: [0, -PAN_STEP], down: [0, PAN_STEP], left: [-PAN_STEP, 0], right: [PAN_STEP, 0] }[k];
+      if (d) activeStages().forEach((s) => s.scrollBy({ left: d[0], top: d[1], behavior: "smooth" }));
+    });
+  });
+
+  const chromeBtn = $("btn-chrome");
+  function setChrome(light) {
+    document.body.classList.toggle("light", light);
+    chromeBtn.textContent = light ? "Dark UI" : "Light UI";
+  }
+  chromeBtn.addEventListener("click", () => {
+    setChrome(!document.body.classList.contains("light"));
+  });
+  setChrome(window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+
+  /* ============================================================
+    7. WIRING
+    ============================================================ */
+  document.querySelectorAll("#seg-theme button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#seg-theme button").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.preset = btn.dataset.theme;
+      state.overrides = {}; // preset switch resets manual overrides
+      buildVarPanel();
+      scheduleRender(0);
+    });
+  });
+
+  document.querySelectorAll("#seg-rect button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#seg-rect button").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.rect = btn.dataset.rect;
+      scheduleRender(0);
+    });
+  });
+
+  $("chk-split").addEventListener("change", (e) => {
+    state.split = e.target.checked;
+    scheduleRender(0);
+  });
+
+  $("chk-fit").addEventListener("change", (e) => {
+    state.fit = e.target.checked;
+    zoom = 1;
+    scheduleRender(0);
+  });
+
+  srcEl.addEventListener("input", () => scheduleRender(450));
+
+  /* ============================================================
+    8. SEED
+    examples/order-flow.mmd is the single source of truth for
+    the demo diagram. fetch() needs HTTP, so when index.html is
+    opened directly via file:// we fall back to a minimal
+    built-in diagram instead.
+    ============================================================ */
+  const SEED_URL = "examples/order-flow.mmd";
+  const FALLBACK_SEED = `sequenceDiagram
+  title: Built-in fallback demo
+  autonumber
+  actor User
+  participant App as Web App
+  participant API as API Service
+
+  Note over User, API: Minimal built-in demo. Serve this folder over HTTP<br/>(or open the GitHub Pages link) to load the full example<br/>from examples/order-flow.mmd
+
+  rect rgb(220, 240, 230)
+  Note over User, App: Sign in
+  User->>App: Enter credentials
+  App->>API: POST /login
+  API-->>App: 200 OK + token
+  end
+
+  rect rgb(240, 230, 245)
+  Note over App, API: Fetch data
+  App->>API: GET /dashboard
+  API-->>App: Dashboard payload
+  App-->>User: Render dashboard
+  end`;
+
+  buildVarPanel();
+
+  (async function bootstrap() {
+    try {
+      const res = await fetch(SEED_URL, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      srcEl.value = (await res.text()).trim();
+    } catch (e) {
+      srcEl.value = FALLBACK_SEED;
+      toast("Built-in demo loaded \u2014 host over HTTP to load examples/");
+    }
+    renderAll();
+  })();
+})();
+</script>
+</body>
+</html>
